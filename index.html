@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche GLP — Train</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+:root {
+  --bg:#f8f4ef;--surface:#fff;--surface2:#f0ebe2;--border:#ddd5c5;
+  --accent:#1a4a8a;--accent2:#c0392b;--accent3:#27ae60;--amber:#d68910;
+  --text:#1a1208;--muted:#7a6a50;--code-bg:#1e1e2e;--code-text:#cdd6f4;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);}
+.hero{background:var(--accent);padding:3rem 2rem 2.5rem;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'🚂';position:absolute;font-size:16rem;opacity:0.05;right:-3rem;top:-2rem;pointer-events:none;}
+.hero-badge{display:inline-block;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;font-family:'DM Mono',monospace;font-size:0.7rem;padding:0.3rem 0.9rem;border-radius:20px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1rem;}
+.hero h1{font-family:'DM Sans',sans-serif;font-size:clamp(2.5rem,6vw,4rem);font-weight:700;color:#fff;line-height:1;margin-bottom:0.5rem;}
+.hero h1 span{color:#ffd700;}
+.hero p{color:rgba(255,255,255,0.7);font-size:0.95rem;}
+.nav{position:sticky;top:0;z-index:100;background:var(--accent);border-bottom:3px solid #ffd700;padding:0.7rem 1.5rem;display:flex;gap:0.4rem;overflow-x:auto;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{flex-shrink:0;background:transparent;border:1px solid rgba(255,255,255,0.25);color:rgba(255,255,255,0.65);font-family:'DM Mono',monospace;font-size:0.7rem;padding:0.4rem 0.85rem;border-radius:4px;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.nav-btn:hover{border-color:#ffd700;color:#ffd700;}
+.nav-btn.active{background:#ffd700;border-color:#ffd700;color:var(--accent);font-weight:700;}
+.main{max-width:980px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+.section{display:none;}
+.section.visible{display:block;animation:up 0.3s ease;}
+@keyframes up{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.stitle{font-family:'DM Sans',sans-serif;font-size:2rem;font-weight:700;margin-bottom:0.2rem;}
+.stitle span{color:var(--accent);}
+.ssub{color:var(--muted);font-size:0.88rem;margin-bottom:1.5rem;}
+.sdiv{height:3px;background:linear-gradient(90deg,var(--accent),transparent);margin-bottom:2rem;border-radius:1px;}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;margin-bottom:1rem;overflow:hidden;}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem;cursor:pointer;gap:0.8rem;}
+.card-h:hover{background:var(--surface2);}
+.card.open .card-h{border-bottom:1.5px solid var(--border);}
+.ctitle{font-weight:700;font-size:0.93rem;}
+.ctag{font-family:'DM Mono',monospace;font-size:0.6rem;padding:0.15rem 0.5rem;border-radius:3px;text-transform:uppercase;letter-spacing:0.06em;flex-shrink:0;}
+.t-blue{background:rgba(26,74,138,0.1);color:var(--accent);border:1px solid rgba(26,74,138,0.25);}
+.t-red{background:rgba(192,57,43,0.1);color:var(--accent2);border:1px solid rgba(192,57,43,0.25);}
+.t-green{background:rgba(39,174,96,0.1);color:var(--accent3);border:1px solid rgba(39,174,96,0.25);}
+.t-amber{background:rgba(214,137,16,0.1);color:var(--amber);border:1px solid rgba(214,137,16,0.25);}
+.t-gold{background:rgba(255,215,0,0.2);color:#7a5c00;border:1px solid rgba(255,215,0,0.4);}
+.carr{color:var(--muted);font-size:0.7rem;transition:transform 0.2s;flex-shrink:0;}
+.card.open .carr{transform:rotate(180deg);}
+.card-b{display:none;padding:1.2rem;}
+.card.open .card-b{display:block;}
+p.t{font-size:0.88rem;line-height:1.8;color:#3a2e1e;margin-bottom:0.6rem;}
+h4.s{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin:1rem 0 0.5rem;}
+h4.s:first-child{margin-top:0;}
+pre{background:var(--code-bg);color:var(--code-text);font-family:'DM Mono',monospace;font-size:0.79rem;line-height:1.7;padding:1rem 1.2rem;border-radius:6px;overflow-x:auto;margin:0.7rem 0;}
+pre .kw{color:#cba6f7;}pre .cl{color:#89dceb;}pre .cm{color:#6c7086;font-style:italic;}
+pre .st{color:#a6e3a1;}pre .nb{color:#fab387;}pre .sync{color:#f38ba8;font-weight:bold;}
+code{font-family:'DM Mono',monospace;font-size:0.8rem;background:var(--surface2);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent);border:1px solid var(--border);}
+.tip{background:rgba(26,74,138,0.06);border-left:3px solid var(--accent);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#0f2d5a;margin:0.7rem 0;}
+.warn{background:rgba(214,137,16,0.07);border-left:3px solid var(--amber);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#6b4400;margin:0.7rem 0;}
+.good{background:rgba(39,174,96,0.07);border-left:3px solid var(--accent3);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#0d4a24;margin:0.7rem 0;}
+.danger{background:rgba(192,57,43,0.07);border-left:3px solid var(--accent2);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#6b1a14;margin:0.7rem 0;}
+.pat{background:rgba(214,137,16,0.07);border-left:3px solid var(--amber);padding:0.7rem 1rem;border-radius:0 6px 6px 0;font-size:0.85rem;color:#5a3600;margin:0.7rem 0;}
+ul.L{list-style:none;margin:0.4rem 0;}
+ul.L li{padding:0.25rem 0 0.25rem 1.4rem;font-size:0.87rem;color:#3a2e1e;line-height:1.6;position:relative;}
+ul.L li::before{content:'→';position:absolute;left:0;color:var(--accent);font-family:'DM Mono';}
+.tw{overflow-x:auto;margin:0.7rem 0;}
+table{width:100%;border-collapse:collapse;font-size:0.84rem;}
+th{background:var(--surface2);padding:0.5rem 0.8rem;text-align:left;font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;border-bottom:2px solid var(--border);}
+td{padding:0.55rem 0.8rem;border-bottom:1px solid var(--surface2);vertical-align:top;line-height:1.5;color:#3a2e1e;}
+td:first-child{font-family:'DM Mono',monospace;color:var(--accent);font-size:0.78rem;font-weight:500;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface2);}
+.schema{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:1.2rem;margin:0.7rem 0;overflow-x:auto;}
+.schema svg{display:block;margin:0 auto;}
+.pat-badge{display:inline-flex;background:rgba(26,74,138,0.1);border:1px solid rgba(26,74,138,0.3);color:var(--accent);font-family:'DM Mono',monospace;font-size:0.72rem;padding:0.3rem 0.7rem;border-radius:20px;margin:0.3rem 0.2rem;font-weight:700;}
+.qz{background:var(--surface2);border:1.5px solid var(--border);border-radius:6px;padding:0.85rem 1rem;margin:0.5rem 0;cursor:pointer;transition:border-color 0.2s;}
+.qz:hover{border-color:var(--accent);}
+.qz-q{font-weight:700;font-size:0.87rem;color:var(--text);}
+.qz-a{display:none;margin-top:0.6rem;padding:0.6rem 0.8rem;background:rgba(39,174,96,0.08);border-radius:4px;font-size:0.84rem;color:#0d4a24;border:1px solid rgba(39,174,96,0.2);line-height:1.7;}
+.qz-a.show{display:block;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">GLP — Mini Projet 04</div>
+  <h1>Train <span>Simulation</span></h1>
+  <p>Multi-threading · Concurrence d'accès · synchronized · wait/notify · IHM graphique avancée</p>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="show('overview')">📦 Vue d'ensemble</button>
+  <button class="nav-btn" onclick="show('threading')">🔀 Multi-threading</button>
+  <button class="nav-btn" onclick="show('concurrence')">🔒 Concurrence d'accès</button>
+  <button class="nav-btn" onclick="show('separation')">🏗️ Données / Traitements</button>
+  <button class="nav-btn" onclick="show('ihm')">🖥️ IHM graphique</button>
+  <button class="nav-btn" onclick="show('schema')">📐 Schémas clés</button>
+  <button class="nav-btn" onclick="show('quiz')">🧠 Quiz</button>
+</nav>
+
+<div class="main">
+
+<!-- VUE D'ENSEMBLE -->
+<div class="section visible" id="section-overview">
+  <div class="stitle">Vue d'<span>ensemble</span></div>
+  <div class="ssub">Ce que le prof demande · Architecture globale · 3 packages</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-gold">PROF DEMANDE</span><span class="ctitle">Les 2 points clés à maîtriser pour Train</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Ce que le prof demande</th><th>Où c'est dans le code</th><th>Onglet</th></tr>
+        <tr><td>Multi-threading avec concurrence d'accès</td><td>TrainManager (extends Thread) + BlockManager (synchronized + wait/notify) + Simulation (volatile)</td><td>Multi-threading + Concurrence</td></tr>
+        <tr><td>IHM graphique avancée</td><td>Dashboard (extends JPanel, Graphics2D, signaux verts/rouges, images trains) + MainGui (implements Runnable)</td><td>IHM graphique</td></tr>
+      </table></div>
+      <div class="good">✅ Pour chaque concept : C'est quoi / À quoi ça sert / Comment ça marche + mots-clés importants.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-blue">ARCHITECTURE</span><span class="ctitle">3 packages — séparation données / traitements / GUI</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Package</th><th>Classes</th><th>Rôle</th><th>Multi-threading ?</th></tr>
+        <tr><td>data</td><td>Block, Station, Train, Line</td><td>Données pures — stockent les infos, aucune logique</td><td>Passif — pas de thread</td></tr>
+        <tr><td>process</td><td>Simulation, TrainManager, BlockManager, LineBuilder, SimulationUtility</td><td>Traitements — logique de simulation et multi-threading</td><td>TrainManager extends Thread · BlockManager synchronized</td></tr>
+        <tr><td>gui</td><td>MainGui, Dashboard, InfoPanel, SimuPara</td><td>IHM — affichage uniquement, saisie utilisateur</td><td>MainGui implements Runnable — thread principal</td></tr>
+      </table></div>
+      <div class="tip">💡 <strong>Règle :</strong> IHM = SEULEMENT affichage. Elle ne calcule pas, ne déplace pas les trains. Elle lit les positions via getters et appelle repaint().</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-amber">CONSTANTES</span><span class="ctitle">SimuPara — tous les paramètres de la simulation</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Constante</th><th>Valeur</th><th>Rôle</th></tr>
+        <tr><td>WINDOW_WIDTH / HEIGHT</td><td>1800 / 300 px</td><td>Taille de la fenêtre</td></tr>
+        <tr><td>LINE_TOTAL_LENGTH</td><td>1700</td><td>Longueur totale de la ligne</td></tr>
+        <tr><td>BLOCK_LENGTH</td><td>100</td><td>Longueur de chaque block → 17 blocks au total</td></tr>
+        <tr><td>GARE_POSITION</td><td>{200,500,800,1000,1200,1500,1700}</td><td>Positions des 7 gares</td></tr>
+        <tr><td>TRAIN_INTERVALL</td><td>50</td><td>Un nouveau train part tous les 50 unités de temps</td></tr>
+        <tr><td>SIMULATION_DURATION</td><td>2000</td><td>Durée totale → 2000/50 = 40 trains max</td></tr>
+        <tr><td>SIMULATION_SPEED</td><td>20 ms</td><td>Durée d'une unité de temps (Thread.sleep)</td></tr>
+        <tr><td>TRAIN_MIN/MAX_SPEED</td><td>1 / 4</td><td>Vitesse aléatoire de chaque train</td></tr>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- MULTI-THREADING -->
+<div class="section" id="section-threading">
+  <div class="stitle">Multi-<span>threading</span></div>
+  <div class="ssub">Plusieurs threads en parallèle — Thread principal + un Thread par train</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-gold">ESSENTIEL</span><span class="ctitle">Combien de threads ? Qui les crée ? Comment ?</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> Le multi-threading permet d'exécuter plusieurs tâches EN PARALLÈLE dans le même programme.</p>
+      <p class="t"><strong>À quoi ça sert ?</strong> Chaque train roule indépendamment des autres — un train peut attendre un block pendant qu'un autre avance. Sans multi-threading, les trains seraient séquentiels (un seul à la fois).</p>
+      <p class="t"><strong>Comment ça marche ?</strong></p>
+      <div class="tw"><table>
+        <tr><th>Thread</th><th>Classe</th><th>Rôle</th><th>Comment lancé</th></tr>
+        <tr><td>Thread principal</td><td>MainGui (implements Runnable)</td><td>Cadence la simulation, lance les trains toutes les 50 unités, appelle repaint()</td><td>Appelé directement dans main()</td></tr>
+        <tr><td>Thread Train T1</td><td>TrainManager (extends Thread)</td><td>Fait avancer le train T1 — run() en boucle</td><td>nextTrain.start() dans MainGui.run()</td></tr>
+        <tr><td>Thread Train T2</td><td>TrainManager (extends Thread)</td><td>Idem pour T2 — peut être en wait() si block occupé</td><td>nextTrain.start()</td></tr>
+        <tr><td>… jusqu'à T40</td><td>TrainManager</td><td>40 trains max = 2000/50</td><td>start() tous les 50 ticks</td></tr>
+      </table></div>
+      <div class="warn">⚠️ <strong>extends Thread vs implements Runnable :</strong> TrainManager extends Thread → on appelle directement start() sur lui. MainGui implements Runnable → on peut encore extends JFrame (Java = 1 seul héritage).</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-red">THREAD</span><span class="ctitle">TrainManager — le thread de chaque train</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> TrainManager extends Thread. Chaque train roule dans son propre thread. Il gère le mouvement, les arrêts en gare et les demandes d'accès aux blocks.</p>
+      <pre><span class="kw">public class</span> <span class="cl">TrainManager</span> <span class="kw">extends</span> <span class="cl">Thread</span> {
+    <span class="kw">private</span> <span class="cl">Simulation</span> simulation;  <span class="cm">← pour accéder aux BlockManagers</span>
+    <span class="kw">private</span> <span class="cl">Train</span> train;            <span class="cm">← l'objet de DONNÉES (position, vitesse)</span>
+    <span class="kw">private</span> <span class="cl">Line</span> line;             <span class="cm">← pour accéder aux gares</span>
+    <span class="kw">private</span> <span class="cl">BlockManager</span> blockManager; <span class="cm">← le block actuellement occupé</span>
+    <span class="kw">private boolean</span> atTerminus = <span class="kw">false</span>;
+    <span class="kw">private boolean</span> running = <span class="kw">false</span>;
+
+    @Override
+    <span class="kw">public void</span> run() {
+        <span class="kw">while</span> (!atTerminus &amp;&amp; running) {
+            <span class="cl">SimulationUtility</span>.unitTime(); <span class="cm">← Thread.sleep(20ms)</span>
+
+            <span class="kw">int</span> position = train.getCurrentPosition();
+
+            <span class="cm">// Arrêt en gare si présente à cette position</span>
+            <span class="cl">Station</span> station = line.getStation(position);
+            <span class="kw">if</span> (station != <span class="kw">null</span>) {
+                <span class="kw">for</span> (<span class="kw">int</span> stay = 1; stay &lt;= station.getStayTime(); stay++) {
+                    <span class="cl">SimulationUtility</span>.unitTime(); <span class="cm">← attend stayTime unités</span>
+                }
+            }
+
+            <span class="kw">int</span> blockEnd = blockManager.getEndPoint();
+
+            <span class="kw">if</span> (position + speed &gt;= blockEnd) {
+                <span class="kw">if</span> (blockEnd == line.getTotalLength()) {
+                    atTerminus = <span class="kw">true</span>; <span class="cm">← arrivé au terminus</span>
+                } <span class="kw">else</span> {
+                    <span class="cl">BlockManager</span> next = simulation.getBlockManager(blockEnd);
+                    next.enter(<span class="kw">this</span>); <span class="cm">← peut bloquer si occupé !</span>
+                }
+            } <span class="kw">else</span> {
+                updatePosition(position + speed); <span class="cm">← avance normalement</span>
+            }
+        }
+        blockManager.exit(); <span class="cm">← libère le dernier block</span>
+    }
+}</pre>
+      <div class="tip">💡 <strong>Mots-clés :</strong> <code>extends Thread</code> · <code>run()</code> · <code>start()</code> · <code>atTerminus</code> · <code>running</code> · <code>unitTime()</code> · <code>getStation()</code> · <code>enter()</code></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-blue">THREAD PRINCIPAL</span><span class="ctitle">MainGui.run() — le chef d'orchestre</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <pre><span class="kw">public void</span> run() {
+    <span class="kw">int</span> time = 0;
+    <span class="kw">while</span> (time &lt;= SimuPara.SIMULATION_DURATION) { <span class="cm">← 0 à 2000</span>
+        <span class="cl">SimulationUtility</span>.unitTime(); <span class="cm">← Thread.sleep(20ms)</span>
+
+        <span class="cm">// Toutes les 50 unités → lance un nouveau train</span>
+        <span class="kw">if</span> (time % SimuPara.TRAIN_INTERVALL == 0) {
+            <span class="cl">BlockManager</span> first = simulation.getBlockManager(0);
+            <span class="kw">if</span> (first.isFree()) {
+                <span class="cl">TrainManager</span> next = simulation.getNextTrain();
+                next.setBlockManager(first);
+                first.enter(next);       <span class="cm">← occupe le premier block</span>
+                next.setRunning(<span class="kw">true</span>);
+                next.start();            <span class="cm">← LANCE le thread du train !</span>
+            }
+        }
+        dashboard.repaint(); <span class="cm">← rafraîchit l'affichage</span>
+        time++;
+    }
+    <span class="cl">SimulationUtility</span>.windowRefreshTime();
+    simulation.stopAllTrains(); <span class="cm">← setRunning(false) sur tous</span>
+}</pre>
+      <div class="tip">💡 <strong>next.start()</strong> lance run() dans un nouveau thread. À partir de là, TrainManager s'exécute EN PARALLÈLE du thread principal de MainGui.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONCURRENCE D'ACCÈS -->
+<div class="section" id="section-concurrence">
+  <div class="stitle">Concurrence <span>d'accès</span></div>
+  <div class="ssub">synchronized · wait() · notify() · volatile — le cœur du projet</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-gold">ESSENTIEL</span><span class="ctitle">Le problème de concurrence — pourquoi il faut synchroniser</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> La concurrence d'accès = plusieurs threads accèdent en même temps à la même ressource partagée. Ici, plusieurs TrainManager peuvent vouloir entrer dans le même Block en même temps.</p>
+      <p class="t"><strong>Le problème sans synchronisation :</strong></p>
+      <div class="danger">🔴 <strong>Race condition :</strong> T1 et T2 lisent simultanément <code>occupyingTrain == null</code> → tous les deux entrent dans B3 → COLLISION ! Sans synchronized, rien n'empêche ça.</div>
+      <p class="t"><strong>La solution :</strong> <code>synchronized</code> dans BlockManager garantit qu'un seul thread à la fois peut exécuter enter() ou exit().</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-red">SYNCHRONIZED</span><span class="ctitle">BlockManager — le gardien de chaque block 🔒</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> BlockManager contrôle l'accès à un block de la ligne. Il garantit qu'un seul train à la fois occupe le block.</p>
+      <p class="t"><strong>À quoi ça sert ?</strong> Éviter les collisions entre trains sur la même section de voie.</p>
+      <p class="t"><strong>Comment ça marche ?</strong></p>
+      <pre><span class="kw">public</span> <span class="sync">synchronized</span> <span class="kw">void</span> enter(<span class="cl">TrainManager</span> trainManager) {
+    <span class="kw">if</span> (occupyingTrain != <span class="kw">null</span>) {
+        <span class="cm">// Block occupé → le train recule à l'entrée et ATTEND</span>
+        trainManager.updatePosition(block.getStartPoint());
+        <span class="kw">try</span> {
+            wait(); <span class="cm">← libère le verrou ET endort le thread</span>
+        } <span class="kw">catch</span> (<span class="cl">InterruptedException</span> e) { ... }
+    }
+    <span class="cm">// Block libre (ou vient d'être libéré par notify())</span>
+    <span class="cl">BlockManager</span> prev = trainManager.getBlockManager();
+    prev.exit();                      <span class="cm">← libère l'ancien block</span>
+    trainManager.setBlockManager(<span class="kw">this</span>); <span class="cm">← met à jour le block courant</span>
+    occupyingTrain = trainManager;    <span class="cm">← marque ce block comme occupé</span>
+}
+
+<span class="kw">public</span> <span class="sync">synchronized</span> <span class="kw">void</span> exit() {
+    occupyingTrain = <span class="kw">null</span>;   <span class="cm">← libère le block</span>
+    notify();                   <span class="cm">← réveille le train en attente</span>
+}</pre>
+      <div class="tw"><table>
+        <tr><th>Mot-clé</th><th>C'est quoi</th><th>À quoi ça sert</th><th>Comment ça marche</th></tr>
+        <tr><td>synchronized</td><td>Verrou sur la méthode</td><td>Un seul thread à la fois peut exécuter enter() ou exit()</td><td>Java bloque automatiquement les autres threads jusqu'à la fin de la méthode</td></tr>
+        <tr><td>wait()</td><td>Mise en attente</td><td>Endort le thread courant SI le block est occupé</td><td>Libère le verrou synchronized ET endort — attend jusqu'à notify()</td></tr>
+        <tr><td>notify()</td><td>Réveil</td><td>Réveille un thread en attente sur cet objet</td><td>Appelé dans exit() → réveille le train qui attendait enter()</td></tr>
+      </table></div>
+      <div class="danger">🔒 <strong>Différence wait() vs sleep() :</strong> sleep() endort MAIS garde le verrou → les autres threads ne peuvent pas entrer. wait() endort ET libère le verrou → les autres threads peuvent entrer.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-amber">VOLATILE</span><span class="ctitle">volatile dans Simulation — visibilité entre threads</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> volatile garantit que les modifications d'une variable sont visibles par tous les threads immédiatement.</p>
+      <p class="t"><strong>À quoi ça sert ?</strong> Sans volatile, chaque thread peut avoir sa propre copie en cache. Un thread peut modifier blockManagers sans que les autres le voient.</p>
+      <p class="t"><strong>Comment ça marche ?</strong></p>
+      <pre><span class="kw">public class</span> <span class="cl">Simulation</span> {
+    <span class="kw">private volatile</span> ArrayList&lt;<span class="cl">BlockManager</span>&gt; blockManagers = ...;
+    <span class="kw">private volatile</span> HashMap&lt;Integer, <span class="cl">BlockManager</span>&gt; blockManagersByPosition = ...;
+    <span class="cm">// volatile → tous les threads lisent depuis la mémoire principale</span>
+    <span class="cm">// pas de cache local périmé !</span>
+}</pre>
+      <div class="tip">💡 <strong>volatile vs synchronized :</strong> volatile = visibilité (lecture à jour). synchronized = exclusion mutuelle (un seul à la fois). Les deux sont nécessaires ici pour des raisons différentes.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-blue">SÉQUENCE</span><span class="ctitle">Séquence complète — T2 veut entrer dans un block occupé par T1</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Étape</th><th>Qui</th><th>Action</th></tr>
+        <tr><td>1</td><td>TrainManager T2</td><td>position + speed ≥ blockEndPoint → demande le block suivant B3</td></tr>
+        <tr><td>2</td><td>T2 appelle</td><td>blockManagerB3.enter(this) → synchronized acquiert le verrou sur B3</td></tr>
+        <tr><td>3</td><td>B3</td><td>occupyingTrain != null (T1 est dedans) → updatePosition(startPoint) → wait() → T2 se gèle ET libère le verrou</td></tr>
+        <tr><td>4</td><td>T1 dans B3</td><td>Arrive en fin de block → appelle B3.exit() → synchronized acquiert le verrou</td></tr>
+        <tr><td>5</td><td>B3.exit()</td><td>occupyingTrain = null → notify() → réveille T2</td></tr>
+        <tr><td>6</td><td>T2 (réveillé)</td><td>Reprend après wait() → previousBM.exit() → setBlockManager(B3) → occupyingTrain = T2</td></tr>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- SÉPARATION DONNÉES / TRAITEMENTS -->
+<div class="section" id="section-separation">
+  <div class="stitle">Séparation <span>Données / Traitements</span></div>
+  <div class="ssub">Essentiel en multi-threading — limiter les accès concurrents</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-gold">EXAM Q1.6</span><span class="ctitle">Comment la séparation assure la sécurité en multi-threading</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Couche</th><th>Classes</th><th>Rôle</th><th>Accès concurrent ?</th></tr>
+        <tr><td>🗃️ Données</td><td>Block, Station, Train, Line</td><td>Stockent les valeurs. Pas de logique.</td><td>Train.setCurrentPosition() appelé par son TrainManager uniquement → 1 thread par train → OK</td></tr>
+        <tr><td>⚙️ Traitements</td><td>TrainManager, BlockManager</td><td>Manipulent les données. Contiennent la logique.</td><td>BlockManager partagé entre plusieurs trains → NÉCESSITE synchronized</td></tr>
+        <tr><td>🖥️ Affichage</td><td>Dashboard, MainGui</td><td>Lit les données pour afficher.</td><td>Lecture seule → pas de corruption possible</td></tr>
+      </table></div>
+      <div class="good">✅ <strong>Réponse à Q1.6 :</strong> les objets de données (Train, Block) sont passifs — pas de logique de synchronisation nécessaire. Seul BlockManager, qui est la ressource PARTAGÉE entre plusieurs threads, a besoin de synchronized. C'est le minimum nécessaire de synchronisation.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-blue">DATA</span><span class="ctitle">Classes de données — passives, aucune logique de thread</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Classe</th><th>Attributs</th><th>Rôle</th></tr>
+        <tr><td>Block</td><td>id, startPoint, endPoint</td><td>Section de voie ferrée — immuable après création. getLength() = endPoint - startPoint</td></tr>
+        <tr><td>Station</td><td>name, position, stayTime (aléatoire 3-6)</td><td>Gare sur la ligne — lecture seule pendant la simulation</td></tr>
+        <tr><td>Train</td><td>id, speed (aléatoire 1-4), currentPosition</td><td>Données du train — setCurrentPosition() appelé uniquement par son TrainManager</td></tr>
+        <tr><td>Line</td><td>HashMap&lt;blocks&gt;, ArrayList&lt;stations&gt;, HashMap&lt;stationMap&gt;</td><td>Contient tout — getBlock(startPoint), getStation(position) → O(1) via HashMap</td></tr>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- IHM GRAPHIQUE -->
+<div class="section" id="section-ihm">
+  <div class="stitle">IHM <span>graphique avancée</span></div>
+  <div class="ssub">Dashboard + Graphics2D + signaux + images — affichage de la simulation</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-gold">ESSENTIEL</span><span class="ctitle">Dashboard — le panneau graphique avancé</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <p class="t"><strong>C'est quoi ?</strong> Dashboard extends JPanel. Il dessine la ligne ferroviaire complète avec les signaux, les gares et les trains en mouvement. Il utilise <code>Graphics2D</code> (version avancée de Graphics).</p>
+      <p class="t"><strong>Pourquoi Graphics2D ?</strong> Permet d'utiliser <code>BasicStroke</code> pour des traits épais (la voie ferrée bleue de 8px d'épaisseur) — impossible avec Graphics simple.</p>
+      <pre><span class="kw">protected void</span> paintComponent(<span class="cl">Graphics</span> g) {
+    <span class="kw">super</span>.paintComponent(g);          <span class="cm">← EFFACE l'écran</span>
+    <span class="cl">Graphics2D</span> g2 = (<span class="cl">Graphics2D</span>) g;   <span class="cm">← cast vers Graphics2D (avancé)</span>
+    printLine(g2);                    <span class="cm">← dessine la voie + signaux + gares</span>
+    printTrains(g2);                  <span class="cm">← dessine les trains en mouvement</span>
+}</pre>
+      <h4 class="s">printLine() — dessine la voie ferrée</h4>
+      <pre><span class="kw">private void</span> printLine(<span class="cl">Graphics2D</span> g2) {
+    <span class="cm">// 1. La voie ferrée bleue épaisse</span>
+    g2.setColor(<span class="cl">Color</span>.BLUE);
+    g2.setStroke(<span class="kw">new</span> <span class="cl">BasicStroke</span>(<span class="nb">8</span>)); <span class="cm">← trait de 8px d'épaisseur</span>
+    g2.drawLine(START_X, START_Y, START_X + totalLength, START_Y);
+
+    <span class="cm">// 2. Signaux pour chaque block</span>
+    <span class="kw">for</span> (<span class="cl">BlockManager</span> bm : simulation.getBlockManagers()) {
+        <span class="kw">int</span> startPoint = bm.getStartPoint();
+        <span class="kw">if</span> (bm.isFree()) {
+            g2.setColor(<span class="cl">Color</span>.GREEN);  <span class="cm">← signal VERT = block libre</span>
+        } <span class="kw">else</span> {
+            g2.setColor(<span class="cl">Color</span>.RED);    <span class="cm">← signal ROUGE = block occupé</span>
+        }
+        g2.drawOval(START_X + startPoint, START_Y - 20, 10, 10);
+        g2.drawLine(START_X + startPoint + 5, START_Y - 20,
+                    START_X + startPoint + 5, START_Y); <span class="cm">← poteau du signal</span>
+        g2.drawString("B" + bm.getBlockId(), startPoint + 50, START_Y + 30);
+    }
+
+    <span class="cm">// 3. Image des gares</span>
+    <span class="kw">for</span> (<span class="cl">Station</span> station : simulation.getLine().getStations()) {
+        g2.drawImage(readImage("src/images/station.png"),
+                     START_X + stationPos - 5, START_Y - 10, 20, 40, null);
+        g2.drawString(station.getName(), stationPos + 10, START_Y + 50);
+    }
+}</pre>
+      <h4 class="s">printTrains() — dessine les trains en mouvement</h4>
+      <pre><span class="kw">private void</span> printTrains(<span class="cl">Graphics2D</span> g2) {
+    g2.setColor(<span class="cl">Color</span>.BLACK);
+    g2.setStroke(<span class="kw">new</span> <span class="cl">BasicStroke</span>(<span class="nb">6</span>));
+    <span class="kw">for</span> (<span class="cl">TrainManager</span> tm : simulation.getTrainManagers()) {
+        <span class="kw">if</span> (tm.isRunning() &amp;&amp; !tm.isAtTerminus()) {
+            <span class="kw">int</span> position = tm.getPosition();
+            g2.drawString("T" + tm.getTrainId(), position, START_Y - 30);
+            <span class="cm">// ⚠ getTrainId() et non getId() ! getId() retourne l'ID du Thread Java</span>
+            g2.drawImage(readImage("src/images/train.jpg"),
+                         START_X + position - 30, START_Y - 25, 40, 20, null);
+        }
+    }
+}</pre>
+      <div class="warn">⚠️ <strong>Piège : ne JAMAIS appeler trainManager.getId()</strong> dans Dashboard. Cette méthode héritée de Thread retourne l'ID interne du thread Java (long auto-incrémenté), PAS l'ID du train. Il faut appeler <code>trainManager.getTrainId()</code> qui retourne <code>train.getId()</code>.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-blue">IHM AVANCÉE</span><span class="ctitle">Pourquoi c'est une IHM "avancée" ?</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="tw"><table>
+        <tr><th>Fonctionnalité</th><th>Comment c'est fait</th><th>Pourquoi c'est avancé</th></tr>
+        <tr><td>Signaux dynamiques</td><td>isFree() → Color.GREEN ou Color.RED</td><td>Changent en temps réel selon l'état des blocks → multi-threading visible</td></tr>
+        <tr><td>Trains en mouvement</td><td>trainManager.getPosition() → drawImage()</td><td>Position mise à jour par un autre thread (TrainManager) → Dashboard lit sans écrire</td></tr>
+        <tr><td>Trait épais</td><td>Graphics2D + BasicStroke(8)</td><td>Impossible avec Graphics simple — nécessite le cast vers Graphics2D</td></tr>
+        <tr><td>Images</td><td>SimulationUtility.readImage() → drawImage()</td><td>Charge des fichiers image .png/.jpg et les affiche aux bonnes coordonnées</td></tr>
+        <tr><td>BorderLayout</td><td>Dashboard (CENTER) + InfoPanel (SOUTH)</td><td>Mise en page avec gestionnaire de layout Java Swing</td></tr>
+      </table></div>
+      <div class="tip">💡 <strong>Animation :</strong> MainGui.run() appelle dashboard.repaint() à chaque unité de temps → Swing appelle paintComponent() → efface + redessine tout → les trains semblent bouger.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCHÉMAS CLÉS -->
+<div class="section" id="section-schema">
+  <div class="stitle">Schémas <span>clés</span></div>
+  <div class="ssub">Le schéma annoté pour répondre à la Q1.6 + flux complet</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-gold">EXAM Q1.6</span><span class="ctitle">Schéma : séparation données/traitements en multi-threading</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div class="schema">
+        <svg width="680" height="420" viewBox="0 0 680 420" font-family="'DM Mono',monospace">
+          <!-- DONNÉES -->
+          <rect x="5" y="5" width="670" height="85" rx="6" fill="#eef4ff" stroke="#1a4a8a" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="340" y="22" text-anchor="middle" font-size="10" font-weight="bold" fill="#1a4a8a">COUCHE DONNÉES (package data) — objets passifs, aucune logique de thread</text>
+          <rect x="15" y="30" width="120" height="50" rx="4" fill="#fff" stroke="#1a4a8a" stroke-width="1.5"/>
+          <text x="75" y="48" text-anchor="middle" font-size="9" font-weight="bold" fill="#1a4a8a">Train</text>
+          <text x="75" y="62" text-anchor="middle" font-size="7.5" fill="#7a6a50">id, speed</text>
+          <text x="75" y="74" text-anchor="middle" font-size="7.5" fill="#c0392b">setCurrentPosition()</text>
+          <rect x="150" y="30" width="120" height="50" rx="4" fill="#fff" stroke="#1a4a8a" stroke-width="1.5"/>
+          <text x="210" y="48" text-anchor="middle" font-size="9" font-weight="bold" fill="#1a4a8a">Block</text>
+          <text x="210" y="62" text-anchor="middle" font-size="7.5" fill="#7a6a50">id, startPoint, endPoint</text>
+          <text x="210" y="74" text-anchor="middle" font-size="7.5" fill="#7a6a50">immuable</text>
+          <rect x="285" y="30" width="120" height="50" rx="4" fill="#fff" stroke="#1a4a8a" stroke-width="1.5"/>
+          <text x="345" y="48" text-anchor="middle" font-size="9" font-weight="bold" fill="#1a4a8a">Station</text>
+          <text x="345" y="62" text-anchor="middle" font-size="7.5" fill="#7a6a50">name, position</text>
+          <text x="345" y="74" text-anchor="middle" font-size="7.5" fill="#7a6a50">stayTime (3-6)</text>
+          <rect x="420" y="30" width="240" height="50" rx="4" fill="#fff" stroke="#1a4a8a" stroke-width="1.5"/>
+          <text x="540" y="48" text-anchor="middle" font-size="9" font-weight="bold" fill="#1a4a8a">Line</text>
+          <text x="540" y="62" text-anchor="middle" font-size="7.5" fill="#7a6a50">HashMap blocks + stations</text>
+          <text x="540" y="74" text-anchor="middle" font-size="7.5" fill="#7a6a50">getBlock(pos) getStation(pos)</text>
+
+          <!-- TRAITEMENTS -->
+          <rect x="5" y="110" width="670" height="155" rx="6" fill="#fff8e8" stroke="#d68910" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="340" y="127" text-anchor="middle" font-size="10" font-weight="bold" fill="#d68910">COUCHE TRAITEMENTS (package process) — multi-threading + concurrence</text>
+
+          <!-- TrainManager T1 -->
+          <rect x="15" y="135" width="185" height="120" rx="4" fill="#fff5f5" stroke="#c0392b" stroke-width="2"/>
+          <text x="107" y="153" text-anchor="middle" font-size="9" font-weight="bold" fill="#c0392b">TrainManager T1</text>
+          <text x="107" y="167" text-anchor="middle" font-size="7.5" fill="#c0392b">extends Thread</text>
+          <text x="107" y="182" text-anchor="middle" font-size="8" fill="#7a6a50">run() — boucle :</text>
+          <text x="107" y="195" text-anchor="middle" font-size="7.5" fill="#7a6a50">→ unitTime()</text>
+          <text x="107" y="208" text-anchor="middle" font-size="7.5" fill="#7a6a50">→ getStation(pos)</text>
+          <text x="107" y="221" text-anchor="middle" font-size="7.5" fill="#7a6a50">→ blockManager.enter()</text>
+          <text x="107" y="234" text-anchor="middle" font-size="7.5" fill="#7a6a50">→ updatePosition()</text>
+          <text x="107" y="249" text-anchor="middle" font-size="7.5" fill="#c0392b">→ blockManager.exit()</text>
+
+          <!-- TrainManager T2 -->
+          <rect x="215" y="135" width="185" height="120" rx="4" fill="#fffbf0" stroke="#d68910" stroke-width="2"/>
+          <text x="307" y="153" text-anchor="middle" font-size="9" font-weight="bold" fill="#d68910">TrainManager T2</text>
+          <text x="307" y="167" text-anchor="middle" font-size="7.5" fill="#d68910">extends Thread</text>
+          <text x="307" y="185" text-anchor="middle" font-size="8" fill="#7a6a50">Identique à T1</text>
+          <text x="307" y="205" text-anchor="middle" font-size="8" fill="#c0392b">Peut être en wait()</text>
+          <text x="307" y="220" text-anchor="middle" font-size="8" fill="#c0392b">si block occupé</text>
+          <text x="307" y="245" text-anchor="middle" font-size="7.5" fill="#7a6a50">… jusqu'à 40 threads</text>
+
+          <!-- BlockManager -->
+          <rect x="415" y="135" width="255" height="120" rx="4" fill="#f0fff4" stroke="#27ae60" stroke-width="2"/>
+          <text x="542" y="153" text-anchor="middle" font-size="9" font-weight="bold" fill="#27ae60">BlockManager</text>
+          <text x="542" y="167" text-anchor="middle" font-size="7.5" fill="#27ae60">17 instances (1 par block)</text>
+          <text x="542" y="185" text-anchor="middle" font-size="8" fill="#c0392b" font-weight="bold">synchronized enter()</text>
+          <text x="542" y="198" text-anchor="middle" font-size="7.5" fill="#7a6a50">→ si occupé : wait()</text>
+          <text x="542" y="211" text-anchor="middle" font-size="7.5" fill="#7a6a50">→ sinon : entre</text>
+          <text x="542" y="228" text-anchor="middle" font-size="8" fill="#c0392b" font-weight="bold">synchronized exit()</text>
+          <text x="542" y="241" text-anchor="middle" font-size="7.5" fill="#7a6a50">→ notify() réveille</text>
+          <text x="542" y="254" text-anchor="middle" font-size="7.5" fill="#7a6a50">occupyingTrain = null</text>
+
+          <!-- Double arrow enter/exit -->
+          <line x1="200" y1="195" x2="415" y2="195" stroke="#27ae60" stroke-width="1.5" marker-end="url(#at)"/>
+          <text x="300" y="188" font-size="7.5" fill="#27ae60">enter() / exit()</text>
+
+          <!-- IHM -->
+          <rect x="5" y="290" width="670" height="75" rx="6" fill="#f0fff4" stroke="#27ae60" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="340" y="308" text-anchor="middle" font-size="10" font-weight="bold" fill="#27ae60">IHM GRAPHIQUE (package gui) — lecture seule, SEULEMENT affichage</text>
+          <text x="340" y="328" text-anchor="middle" font-size="8.5" fill="#7a6a50">MainGui.run() : cadence (unitTime + lance trains via start()) + dashboard.repaint()</text>
+          <text x="340" y="345" text-anchor="middle" font-size="8.5" fill="#7a6a50">Dashboard.paintComponent() : lit positions (getPosition()) + état blocks (isFree())</text>
+          <text x="340" y="360" text-anchor="middle" font-size="8" fill="#27ae60">→ Lecture seule des données → pas de synchronized nécessaire côté IHM</text>
+
+          <!-- Arrows down -->
+          <line x1="107" y1="255" x2="107" y2="290" stroke="#d68910" stroke-width="1.2" marker-end="url(#at)"/>
+          <text x="115" y="275" font-size="7.5" fill="#d68910">lit Train</text>
+          <line x1="542" y1="255" x2="542" y2="290" stroke="#27ae60" stroke-width="1.2" marker-end="url(#at)"/>
+          <text x="550" y="275" font-size="7.5" fill="#27ae60">isFree()</text>
+
+          <!-- volatile note -->
+          <rect x="5" y="380" width="670" height="35" rx="4" fill="#fff8e8" stroke="#d68910" stroke-width="1"/>
+          <text x="340" y="396" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#d68910">volatile</text>
+          <text x="340" y="410" text-anchor="middle" font-size="8" fill="#7a6a50">Simulation : volatile ArrayList blockManagers + volatile HashMap blockManagersByPosition → visibles de tous les threads</text>
+
+          <defs><marker id="at" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0,0 L0,7 L7,3.5 z" fill="#7a6a50"/></marker></defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="section" id="section-quiz">
+  <div class="stitle">Quiz <span>éclair</span></div>
+  <div class="ssub">Questions type exam — clique pour révéler</div>
+  <div class="sdiv"></div>
+
+  <div class="card open">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-gold">EXAM</span><span class="ctitle">Questions type contrôle — Train</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Qu'est-ce que la concurrence d'accès ? Quel problème pose-t-elle dans Train ?</div>
+        <div class="qz-a">C'est quoi : plusieurs threads accèdent en même temps à la même ressource partagée. Problème dans Train : plusieurs TrainManager peuvent vouloir entrer dans le même Block simultanément → race condition. Sans synchronisation, T1 et T2 lisent simultanément "occupyingTrain == null" et entrent tous les deux → collision ! Solution : synchronized sur enter() et exit() dans BlockManager.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">synchronized — C'est quoi ? À quoi ça sert ? Comment ça marche ?</div>
+        <div class="qz-a">C'est quoi : mot-clé Java qui pose un verrou sur une méthode. À quoi ça sert : garantir qu'un seul thread à la fois exécute enter() ou exit() sur un BlockManager. Comment ça marche : quand un thread entre dans une méthode synchronized, il acquiert le verrou de l'objet. Les autres threads qui veulent exécuter une méthode synchronized sur le MÊME objet sont bloqués jusqu'à la libération du verrou.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">wait() et notify() — C'est quoi ? À quoi ça sert ? Comment ça marche ?</div>
+        <div class="qz-a">wait() : endort le thread courant ET libère le verrou synchronized. Utilisé dans enter() quand le block est occupé → le train attend sans bloquer les autres threads. notify() : réveille UN thread en attente sur cet objet. Utilisé dans exit() quand un train libère le block → le train en attente peut maintenant entrer. Différence clé avec sleep() : sleep() garde le verrou, wait() le libère.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Expliquez la séparation données/traitements dans le contexte multi-threading (Q1.6).</div>
+        <div class="qz-a">Données (data) : Train, Block, Station, Line — passifs, pas de logique de thread. Train.setCurrentPosition() est appelé uniquement par son TrainManager → 1 thread par Train → pas de conflit. Traitements (process) : BlockManager est partagé entre plusieurs TrainManager → NÉCESSITE synchronized. TrainManager (Thread) manipule les données. IHM : lecture seule → pas de synchronized. La séparation limite la synchronisation au strict minimum (BlockManager uniquement).</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Pourquoi Dashboard utilise getTrainId() et pas getId() ?</div>
+        <div class="qz-a">TrainManager extends Thread. Thread possède une méthode getId() qui retourne l'ID interne du thread Java (un long auto-incrémenté par la JVM), pas l'ID du train. Pour afficher "T1", "T2"… il faut appeler getTrainId() qui retourne train.getId() — l'ID défini dans la simulation (1, 2, 3…). C'est un piège classique quand on extends Thread.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Qu'est-ce que volatile ? Où est-il utilisé et pourquoi ?</div>
+        <div class="qz-a">volatile garantit que les modifications d'une variable sont visibles par tous les threads immédiatement (pas de cache local). Utilisé sur blockManagers et blockManagersByPosition dans Simulation. Sans volatile, un thread pourrait lire une version périmée de ces collections depuis son cache processeur. Différence avec synchronized : volatile = visibilité, synchronized = exclusion mutuelle.</div>
+      </div>
+
+      <div class="qz" onclick="tq(this)">
+        <div class="qz-q">Pourquoi Graphics2D et non Graphics dans Dashboard ? Qu'est-ce que ça apporte ?</div>
+        <div class="qz-a">Graphics2D est une version plus avancée de Graphics. Il permet d'utiliser BasicStroke pour définir l'épaisseur des traits : setStroke(new BasicStroke(8)) pour la voie ferrée bleue de 8px. Avec Graphics simple, il n'est pas possible de définir l'épaisseur du trait. Le cast (Graphics2D) g dans paintComponent() est nécessaire car Swing passe un Graphics mais l'objet réel est toujours un Graphics2D.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" onclick="toggle(this)">
+      <div style="display:flex;align-items:center;gap:0.8rem"><span class="ctag t-green">MOTS-CLÉS</span><span class="ctitle">À retenir pour l'exam</span></div>
+      <span class="carr">▼</span>
+    </div>
+    <div class="card-b">
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin:0.5rem 0">
+        <span class="pat-badge">Thread</span><span class="pat-badge">extends Thread</span><span class="pat-badge">implements Runnable</span><span class="pat-badge">run()</span><span class="pat-badge">start()</span>
+        <span class="pat-badge">synchronized</span><span class="pat-badge">wait()</span><span class="pat-badge">notify()</span><span class="pat-badge">volatile</span><span class="pat-badge">race condition</span>
+        <span class="pat-badge">concurrence d'accès</span><span class="pat-badge">verrou</span><span class="pat-badge">exclusion mutuelle</span><span class="pat-badge">thread-safe</span>
+        <span class="pat-badge">BlockManager</span><span class="pat-badge">TrainManager</span><span class="pat-badge">occupyingTrain</span><span class="pat-badge">enter() / exit()</span>
+        <span class="pat-badge">Graphics2D</span><span class="pat-badge">BasicStroke</span><span class="pat-badge">paintComponent()</span><span class="pat-badge">drawOval()</span><span class="pat-badge">drawImage()</span>
+        <span class="pat-badge">isFree()</span><span class="pat-badge">signal VERT/ROUGE</span><span class="pat-badge">getTrainId()</span><span class="pat-badge">repaint()</span>
+        <span class="pat-badge">données passives</span><span class="pat-badge">Single Responsibility</span><span class="pat-badge">IHM = affichage seulement</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+function show(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('visible'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('section-'+id).classList.add('visible');event.target.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function toggle(h){h.parentElement.classList.toggle('open');}
+function tq(el){el.querySelector('.qz-a').classList.toggle('show');}
+</script>
+</body>
+</html>
